@@ -34,6 +34,7 @@ describe('CoreApiClient', () => {
         id: true,
       },
     });
+    if (!created.createNote) throw new Error("Note creation failed");
     expect(created.createNote.id).toBeDefined();
 
     await client.mutation({

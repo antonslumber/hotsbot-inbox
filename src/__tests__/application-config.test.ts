@@ -3,7 +3,6 @@ import {
   APP_DISPLAY_NAME,
   APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { describe, expect, it } from 'vitest';
 
 describe('application identifiers', () => {
   it('should expose the application metadata constants', () => {

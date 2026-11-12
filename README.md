@@ -1,35 +1,42 @@
-# My Twenty App
+# Hotsbot Inbox for Twenty CRM
 
-Describe your app in one or two sentences.
+AI-powered customer support omnichannel inbox for WhatsApp, Instagram, Telegram, and Webchat. Seamlessly manage multi-channel conversations directly inside your Twenty CRM workspace.
 
 ## Features
 
-List the top things your app does, for example:
+- **Omnichannel Support**: Centralized inbox for WhatsApp, Instagram, Telegram, and Website live chat.
+- **AI Co-Pilot & Automation**: Real-time AI response suggestions, auto-replies, and human handoff toggles.
+- **Deep Twenty CRM Integration**:
+  - Two-way connection with Twenty's standard **Person** and **Company** objects.
+  - Interactive Person and Company 360° profile views with direct links to call, email, WhatsApp, and social profiles.
+  - Automatically correlates incoming conversation threads to CRM records.
+- **Live Conversation Flow**: Clean, chronologically ordered chat feed (top-to-bottom) with auto-scroll and rich URL/mention parsing.
+- **Secure Webhook Ingestion**: HMAC SHA-256 signature verification, secret key validation, rate-limiting, and replay protection.
 
-- Feature one
-- Feature two
-- Feature three
+## Getting Started
 
-## Getting started
+### Installation from Marketplace
+1. In your Twenty workspace, navigate to **Settings** > **Apps**.
+2. Find **Hotsbot inbox** and click **Install**.
+3. Authorize the application permissions.
 
-Setup instructions live in [SETUP.md](SETUP.md).
+### Installation via Twenty CLI
+```bash
+twenty app:install
+```
 
-## Publishing
+Or deploy to a specific remote workspace:
+```bash
+twenty app:publish --private --remote your-remote
+twenty app:install --remote your-remote
+```
 
-The `Publish` workflow (`.github/workflows/publish.yml`) publishes the app to npm with provenance using [npm trusted publishing](https://docs.npmjs.com/trusted-publishers). To publish:
+## Security & Scopes
 
-1. On npmjs.com register this repository as a trusted publisher of your package, pointing at the `publish.yml` workflow.
-2. Bump the version in `package.json`, then push a version tag (e.g. `git tag v1.0.0 && git push --tags`) or run the workflow manually from the Actions tab.
+Hotsbot Inbox adheres to the principle of least privilege:
+- Scoped access strictly to `HotsbotConversation`, `HotsbotMessage`, and linked `Person` & `Company` records.
+- Inbound webhooks are authenticated via HMAC SHA-256 and secret tokens.
 
-Publishing with provenance is also how you prove ownership when claiming your app in a Twenty marketplace.
+## License
 
-## Changelog
-
-Notable changes are documented in [CHANGELOG.md](CHANGELOG.md).
-
-## Learn more
-
-- [Twenty Apps documentation](https://docs.twenty.com/developers/extend/apps/getting-started/quick-start)
-- [twenty-sdk CLI reference](https://www.npmjs.com/package/twenty-sdk)
-- [Agent skills for coding assistants](https://github.com/twentyhq/twenty/tree/agent-skills), and the rules in [AGENTS.md](AGENTS.md)
-- [Discord](https://discord.gg/cx5n4Jzs57)
+MIT
