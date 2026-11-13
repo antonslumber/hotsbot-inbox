@@ -508,7 +508,7 @@ export class HotsbotCrmService {
         }
 
         list.push({
-          id: m.messageId || m.id,
+          id: m.id || m.messageId,
           senderType: mapSenderTypeFromCrm(m.senderType),
           senderName: senderDisplayName,
           text: textContent,
@@ -868,9 +868,44 @@ export class HotsbotCrmService {
 
   async markConversationAsRead(conversationId: string, messageIds: string[]): Promise<boolean> {
     try {
-      if (!messageIds || messageIds.length === 0) return true;
+      const idsToPatch = new Set<string>();
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+      if (messageIds && messageIds.length > 0) {
+        for (const mid of messageIds) {
+          if (!mid) continue;
+          if (uuidRegex.test(mid)) {
+            idsToPatch.add(mid);
+          } else {
+            try {
+              const res = await this.fetchApi(
+                `/rest/hotsbotMessages?filter[messageId][eq]=${encodeURIComponent(mid)}&limit=1`
+              );
+              const found = res?.data?.hotsbotMessages?.[0];
+              if (found?.id) idsToPatch.add(found.id);
+            } catch {}
+          }
+        }
+      }
+
+      if (conversationId) {
+        try {
+          const res = await this.fetchApi(
+            `/rest/hotsbotMessages?filter[conversationId][eq]=${encodeURIComponent(conversationId)}&filter[isUnread][eq]=true&limit=100`
+          );
+          const unreadMsgs = res?.data?.hotsbotMessages || [];
+          unreadMsgs.forEach((msg: any) => {
+            if (msg?.id) idsToPatch.add(msg.id);
+          });
+        } catch (fetchErr) {
+          console.warn('[HotsbotCrmService] Querying unread messages by conversationId failed:', fetchErr);
+        }
+      }
+
+      if (idsToPatch.size === 0) return true;
+
       await Promise.all(
-        messageIds.map(async (msgId) => {
+        Array.from(idsToPatch).map(async (msgId) => {
           await this.fetchApi(`/rest/hotsbotMessages/${msgId}`, {
             method: 'PATCH',
             body: JSON.stringify({ isUnread: false }),

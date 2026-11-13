@@ -1,5 +1,5 @@
 import { defineFrontComponent } from 'twenty-sdk/define';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   APP_DISPLAY_NAME,
   MAIN_PAGE_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
@@ -1434,6 +1434,22 @@ const CompanyViewPage: React.FC<{
 export const MainPage: React.FC = () => {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConvId, setSelectedConvId] = useState<string>('');
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768;
+    }
+    return false;
+  });
+  const [mobileView, setMobileView] = useState<'conversations' | 'messages' | 'customer'>('conversations');
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [isLiveCrm, setIsLiveCrm] = useState<boolean>(false);
   const [isLoadingCrm, setIsLoadingCrm] = useState<boolean>(false);
   const [showApiModal, setShowApiModal] = useState<boolean>(false);
@@ -1734,6 +1750,8 @@ export const MainPage: React.FC = () => {
     setActiveView({ type: 'inbox' });
     if (targetConvId) {
       handleSelectConversation(targetConvId);
+    } else if (isMobile) {
+      setMobileView('conversations');
     }
   };
 
@@ -1929,6 +1947,9 @@ export const MainPage: React.FC = () => {
 
   const handleSelectConversation = (convId: string) => {
     setSelectedConvId(convId);
+    if (isMobile) {
+      setMobileView('messages');
+    }
     const target = conversations.find((c) => c.id === convId);
     if (target && (target.unreadCount > 0 || target.messages.some((m) => m.isUnread))) {
       const unreadIds = target.messages.filter((m) => m.isUnread).map((m) => m.id);
@@ -1982,170 +2003,181 @@ export const MainPage: React.FC = () => {
       ) : (
         <>
           {/* 1. NATIVE TWENTY SUB-HEADER TOOLBAR (Replaces previous non-Twenty banner) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '8px 16px',
-          borderBottom: '1px solid #EAEAEA',
-          backgroundColor: '#FFFFFF',
-          flexShrink: 0,
-          gap: '12px',
-        }}
-      >
-        {/* Left: View Filter Tabs in Twenty CRM Style */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          {[
-            { id: 'all', label: 'Bütün söhbətlər', count: counts.total },
-            { id: 'needs_human', label: 'İnsan gözləyir', count: counts.needsHuman, alert: counts.needsHuman > 0 },
-            { id: 'ai_active', label: 'AI aktiv', count: counts.aiActive },
-            { id: 'resolved', label: 'Həll edilmiş', count: counts.resolved },
-          ].map((tab) => {
-            const isActive = statusFilter === tab.id;
-            return (
+      {(!isMobile || mobileView === 'conversations') && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: isMobile ? '6px 12px' : '8px 16px',
+            borderBottom: '1px solid #EAEAEA',
+            backgroundColor: '#FFFFFF',
+            flexShrink: 0,
+            gap: isMobile ? '8px' : '12px',
+            overflowX: 'auto',
+            flexWrap: isMobile ? 'nowrap' : 'wrap',
+          }}
+        >
+          {/* Left: View Filter Tabs in Twenty CRM Style */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+            {[
+              { id: 'all', label: 'Bütün söhbətlər', count: counts.total },
+              { id: 'needs_human', label: 'İnsan gözləyir', count: counts.needsHuman, alert: counts.needsHuman > 0 },
+              { id: 'ai_active', label: 'AI aktiv', count: counts.aiActive },
+              { id: 'resolved', label: 'Həll edilmiş', count: counts.resolved },
+            ].map((tab) => {
+              const isActive = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setStatusFilter(tab.id)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    background: isActive ? '#F0F0F0' : 'transparent',
+                    color: isActive ? '#1A1A1A' : '#666666',
+                    border: 'none',
+                    borderRadius: '6px',
+                    padding: '5px 10px',
+                    fontSize: isMobile ? '12px' : '13px',
+                    fontWeight: isActive ? 600 : 400,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'background 0.12s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) e.currentTarget.style.background = '#F7F7F7';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      padding: '1px 6px',
+                      borderRadius: '10px',
+                      background: tab.alert ? '#FEE2E2' : isActive ? '#E0E0E0' : '#F0F0F0',
+                      color: tab.alert ? '#DC2626' : '#666666',
+                    }}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Operational Status & API Integration Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', flexShrink: 0 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '3px 9px',
+                borderRadius: '20px',
+                backgroundColor: isLiveCrm ? '#ECFDF5' : '#F4F4F5',
+                border: isLiveCrm ? '1px solid #A7F3D0' : '1px solid #E4E4E7',
+                fontSize: '11px',
+                fontWeight: 500,
+                color: isLiveCrm ? '#065F46' : '#71717A',
+              }}
+            >
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: isLiveCrm ? '#10B981' : '#A1A1AA',
+                }}
+              />
+              <span>{isLiveCrm ? 'CRM Canlı Qoşulub' : 'Demo Rejim'}</span>
+            </div>
+
+            <button
+              onClick={() => loadCrmData()}
+              disabled={isLoadingCrm}
+              title="Twenty CRM-dən yenilə"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '4px 9px',
+                borderRadius: '6px',
+                border: '1px solid #EAEAEA',
+                background: '#FFFFFF',
+                color: '#333333',
+                fontSize: '12px',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <IconRefresh size={13} />
+              <span>{isLoadingCrm ? 'Yenilənir...' : 'CRM Yenilə'}</span>
+            </button>
+
+            {!isMobile && (
               <button
-                key={tab.id}
-                onClick={() => setStatusFilter(tab.id)}
+                onClick={() => setShowApiModal(true)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid #1D4ED8',
+                  backgroundColor: '#EFF6FF',
+                  color: '#1D4ED8',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <span>HTTP API & Webhook</span>
+              </button>
+            )}
+
+            {!isMobile && (
+              <button
+                onClick={() => setShowRightSidebar(!showRightSidebar)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: isActive ? '#F0F0F0' : 'transparent',
-                  color: isActive ? '#1A1A1A' : '#666666',
-                  border: 'none',
+                  padding: '4px 10px',
                   borderRadius: '6px',
-                  padding: '5px 10px',
-                  fontSize: '13px',
-                  fontWeight: isActive ? 600 : 400,
+                  border: '1px solid #EAEAEA',
+                  background: showRightSidebar ? '#F5F5F5' : '#FFFFFF',
+                  color: '#333333',
+                  fontSize: '12px',
+                  fontWeight: 500,
                   cursor: 'pointer',
-                  transition: 'background 0.12s ease',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) e.currentTarget.style.background = '#F7F7F7';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) e.currentTarget.style.background = 'transparent';
                 }}
               >
-                <span>{tab.label}</span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 500,
-                    padding: '1px 6px',
-                    borderRadius: '10px',
-                    background: tab.alert ? '#FEE2E2' : isActive ? '#E0E0E0' : '#F0F0F0',
-                    color: tab.alert ? '#DC2626' : '#666666',
-                  }}
-                >
-                  {tab.count}
-                </span>
+                <span>{showRightSidebar ? 'Paneli bağla' : 'Müştəri paneli'}</span>
               </button>
-            );
-          })}
-        </div>
-
-        {/* Right: Operational Status & API Integration Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '3px 9px',
-              borderRadius: '20px',
-              backgroundColor: isLiveCrm ? '#ECFDF5' : '#F4F4F5',
-              border: isLiveCrm ? '1px solid #A7F3D0' : '1px solid #E4E4E7',
-              fontSize: '11px',
-              fontWeight: 500,
-              color: isLiveCrm ? '#065F46' : '#71717A',
-            }}
-          >
-            <span
-              style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                backgroundColor: isLiveCrm ? '#10B981' : '#A1A1AA',
-              }}
-            />
-            <span>{isLiveCrm ? 'CRM Canlı Qoşulub' : 'Demo Rejim'}</span>
+            )}
           </div>
-
-          <button
-            onClick={() => loadCrmData()}
-            disabled={isLoadingCrm}
-            title="Twenty CRM-dən yenilə"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '4px 9px',
-              borderRadius: '6px',
-              border: '1px solid #EAEAEA',
-              background: '#FFFFFF',
-              color: '#333333',
-              fontSize: '12px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            <IconRefresh size={13} />
-            <span>{isLoadingCrm ? 'Yenilənir...' : 'CRM Yenilə'}</span>
-          </button>
-
-          <button
-            onClick={() => setShowApiModal(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              border: '1px solid #1D4ED8',
-              backgroundColor: '#EFF6FF',
-              color: '#1D4ED8',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <span>HTTP API & Webhook</span>
-          </button>
-
-          <button
-            onClick={() => setShowRightSidebar(!showRightSidebar)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              border: '1px solid #EAEAEA',
-              background: showRightSidebar ? '#F5F5F5' : '#FFFFFF',
-              color: '#333333',
-              fontSize: '12px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            <span>{showRightSidebar ? 'Paneli bağla' : 'Müştəri paneli'}</span>
-          </button>
         </div>
-      </div>
+      )}
 
-      {/* 2. THREE COLUMN LAYOUT */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      {/* 2. THREE COLUMN LAYOUT / RESPONSIVE VIEW */}
+      <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}>
         {/* LEFT COLUMN: CONVERSATION LIST */}
+        {(!isMobile || mobileView === 'conversations') && (
         <div
           style={{
-            width: '320px',
+            width: isMobile ? '100%' : '320px',
             backgroundColor: '#FFFFFF',
-            borderRight: '1px solid #EAEAEA',
+            borderRight: isMobile ? 'none' : '1px solid #EAEAEA',
             display: 'flex',
             flexDirection: 'column',
             flexShrink: 0,
+            height: '100%',
           }}
         >
           {/* Search Box */}
@@ -2342,9 +2374,11 @@ export const MainPage: React.FC = () => {
             }))}
           </div>
         </div>
+      )}
 
-        {/* CENTER COLUMN: CONVERSATION DETAILS & THREAD */}
-        {!selectedConversation ? (
+      {/* CENTER COLUMN: CONVERSATION DETAILS & THREAD */}
+      {(!isMobile || mobileView === 'messages') && (
+        !selectedConversation ? (
           <div
             style={{
               flex: 1,
@@ -2355,46 +2389,93 @@ export const MainPage: React.FC = () => {
               backgroundColor: '#FAFAFA',
               padding: '32px',
               color: '#64748B',
+              width: isMobile ? '100%' : 'auto',
+              height: '100%',
             }}
           >
             <IconMessage size={56} style={{ opacity: 0.35, marginBottom: '16px' }} />
             <div style={{ fontSize: '18px', fontWeight: 600, color: '#1E293B', marginBottom: '8px' }}>
               {isLoadingCrm ? 'Yüklənir...' : 'Söhbət seçilməyib'}
             </div>
-            <div style={{ fontSize: '13px', color: '#64748B', maxWidth: '360px', textAlign: 'center', lineHeight: '1.5' }}>
+            <div style={{ fontSize: '13px', color: '#64748B', maxWidth: '360px', textAlign: 'center', lineHeight: '1.5', marginBottom: '16px' }}>
               {isLoadingCrm
                 ? 'CRM qeydləri gətirilir...'
                 : 'Sol paneldən söhbət seçin və ya yeni daxil olan mesajları gözləyin.'}
             </div>
+            {isMobile && (
+              <button
+                onClick={() => setMobileView('conversations')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  border: '1px solid #CBD5E1',
+                  background: '#FFFFFF',
+                  color: '#1E293B',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <IconArrowLeft size={14} />
+                <span>Söhbətlərə qayıt</span>
+              </button>
+            )}
           </div>
         ) : (
-          <>
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: '#FAFAFA',
-                minWidth: 0,
-              }}
-            >
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              backgroundColor: '#FAFAFA',
+              minWidth: 0,
+              width: isMobile ? '100%' : 'auto',
+              height: '100%',
+            }}
+          >
           {/* Thread Header Bar */}
           <div
             style={{
-              padding: '10px 16px',
+              padding: isMobile ? '8px 12px' : '10px 16px',
               backgroundColor: '#FFFFFF',
               borderBottom: '1px solid #EAEAEA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexShrink: 0,
+              gap: '8px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '10px', minWidth: 0, flex: 1 }}>
+              {isMobile && (
+                <button
+                  onClick={() => setMobileView('conversations')}
+                  title="Söhbətlərə qayıt"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '6px',
+                    border: '1px solid #EAEAEA',
+                    background: '#FFFFFF',
+                    color: '#1A1A1A',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    marginRight: '2px',
+                  }}
+                >
+                  <IconArrowLeft size={16} />
+                </button>
+              )}
               <CustomerAvatar name={selectedConversation.customer.name} avatarUrl={selectedConversation.customer.avatarUrl} size={36} />
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '14px', fontWeight: 600, color: '#1A1A1A' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '14px', fontWeight: 600, color: '#1A1A1A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {selectedConversation.customer.name}
                   </span>
                   <StatusChip status={selectedConversation.status} />
@@ -2453,16 +2534,44 @@ export const MainPage: React.FC = () => {
                 {selectedConversation.isAiPaused ? (
                   <>
                     <IconUser size={13} color="#92400E" />
-                    <span>Canlı rejimdə (AI dayandırılıb)</span>
+                    <span>{isMobile ? 'Canlı rejim' : 'Canlı rejimdə (AI dayandırılıb)'}</span>
                     <span style={{ fontSize: '11px', textDecoration: 'underline' }}>Qoş</span>
                   </>
                 ) : (
                   <>
                     <IconRobot size={13} color="#7C3AED" />
-                    <span>Hotsbot AI aktiv</span>
+                    <span>{isMobile ? 'AI aktiv' : 'Hotsbot AI aktiv'}</span>
                     <span style={{ fontSize: '11px', color: '#666666' }}>· Dayandır</span>
                   </>
                 )}
+              </button>
+
+              <button
+                onClick={() => {
+                  if (isMobile) {
+                    setMobileView('customer');
+                  } else {
+                    setShowRightSidebar(!showRightSidebar);
+                  }
+                }}
+                title="Müştəri təfərrüatları panelini aç"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid #EAEAEA',
+                  background: (!isMobile && showRightSidebar) || (isMobile && mobileView === 'customer') ? '#F0F0F0' : '#FFFFFF',
+                  color: '#1A1A1A',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <IconUser size={13} />
+                <span>{isMobile ? 'Müştəri' : 'Müştəri paneli'}</span>
               </button>
             </div>
           </div>
@@ -2786,22 +2895,50 @@ export const MainPage: React.FC = () => {
             </div>
           </div>
         </div>
+        )
+      )}
 
         {/* RIGHT COLUMN: TWENTY CRM RECORD DETAILS STYLE */}
-        {showRightSidebar && (
+        {((!isMobile && showRightSidebar) || (isMobile && mobileView === 'customer')) && selectedConversation && (
           <div
             style={{
-              width: '280px',
+              width: isMobile ? '100%' : '280px',
               backgroundColor: '#FFFFFF',
-              borderLeft: '1px solid #EAEAEA',
+              borderLeft: isMobile ? 'none' : '1px solid #EAEAEA',
               display: 'flex',
               flexDirection: 'column',
               flexShrink: 0,
               overflowY: 'auto',
               padding: '16px',
               gap: '16px',
+              height: '100%',
+              boxSizing: 'border-box',
             }}
           >
+            {isMobile && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #F0F0F0', flexShrink: 0 }}>
+                <button
+                  onClick={() => setMobileView('messages')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #EAEAEA',
+                    background: '#FFFFFF',
+                    color: '#1A1A1A',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <IconArrowLeft size={14} />
+                  <span>Mesajlara qayıt</span>
+                </button>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: '#1A1A1A' }}>Müştəri paneli</span>
+              </div>
+            )}
             {/* Header info */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingBottom: '12px', borderBottom: '1px solid #F0F0F0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -3245,8 +3382,6 @@ export const MainPage: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
-          </>
         )}
       </div>
         </>
