@@ -869,27 +869,14 @@ export class HotsbotCrmService {
   async markConversationAsRead(conversationId: string, messageIds: string[]): Promise<boolean> {
     try {
       if (!messageIds || messageIds.length === 0) return true;
-      const client = this.getClient();
       await Promise.all(
         messageIds.map(async (msgId) => {
-          try {
-            await client.mutation({
-              updateHotsbotMessage: {
-                __args: {
-                  id: msgId,
-                  data: {
-                    ...({ isUnread: false } as any),
-                  },
-                },
-                id: true,
-              },
-            });
-          } catch {
-            await this.fetchApi(`/rest/hotsbotMessages/${msgId}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ isUnread: false }),
-            }).catch(() => null);
-          }
+          await this.fetchApi(`/rest/hotsbotMessages/${msgId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ isUnread: false }),
+          }).catch((err) => {
+            console.warn(`[HotsbotCrmService] Failed to mark message ${msgId} as read:`, err);
+          });
         })
       );
       return true;
