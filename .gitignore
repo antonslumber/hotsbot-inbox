@@ -41,3 +41,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 *.d.ts
+src/**/*.mjs
+src/**/*.mjs.map
+
+# graphify
+graphify-out/
+
+# guides
+api.md

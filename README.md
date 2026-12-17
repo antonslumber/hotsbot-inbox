@@ -1,6 +1,6 @@
 # Hotsbot Inbox for Twenty CRM
 
-AI-powered customer support omnichannel inbox for WhatsApp, Instagram, Telegram, and Webchat. Seamlessly manage multi-channel conversations directly inside your Twenty CRM workspace.
+AI-powered customer support omnichannel inbox for WhatsApp, Instagram, TikTok, Telegram, and Webchat. Seamlessly manage multi-channel conversations directly inside your Twenty CRM workspace.
 
 ## Features
 

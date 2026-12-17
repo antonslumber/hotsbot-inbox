@@ -140,3 +140,13 @@ Read the [front component guide](https://docs.twenty.com/developers/extend/apps/
 ### Dependencies
 
 - `twenty-sdk`, `twenty-client-sdk` and `twenty-ui` stay in `devDependencies`, all at the same version. `dependencies` is only for packages logic functions import at runtime; the runtime layer is capped at 250 MB unpacked.
+
+
+## Multi-Workspace Deployment
+
+All workspaces listed in `scripts/workspaces.json` must be updated together whenever changes are deployed (after bumping `package.json` version):
+
+- `boney` — `https://crm.hotsbot.online` (`1a48864b-f45a-4eda-997d-dcb36f3f8db8`)
+- `noble-lavender-peacock` — `https://noble-lavender-peacock.hotsbot.online` (`a399940e-0159-46c0-8d91-0c68daafc91f`)
+
+Run `yarn deploy:all` (or `node scripts/deploy-all.cjs`) to publish (`--private`) and `apply -f` to every workspace in `scripts/workspaces.json` sequentially. Each workspace has its own `applicationUniversalIdentifier` because Twenty app registrations are globally unique per server.

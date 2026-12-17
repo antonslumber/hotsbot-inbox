@@ -103,7 +103,7 @@ export default defineObject({
       label: 'Sender',
       defaultValue: "''",
     },
-    // 8. Channel (Instagram, WhatsApp, Telegram, Website)
+    // 8. Channel (Instagram, WhatsApp, Telegram, Website, Facebook, TikTok)
     {
       universalIdentifier: HOTSBOT_MESSAGE_CHANNEL_FIELD_UNIVERSAL_IDENTIFIER,
       type: FieldType.SELECT,
@@ -115,6 +115,8 @@ export default defineObject({
         { value: 'WHATSAPP', label: 'WhatsApp', color: 'green', position: 1 },
         { value: 'TELEGRAM', label: 'Telegram', color: 'sky', position: 2 },
         { value: 'WEBSITE', label: 'Website', color: 'blue', position: 3 },
+        { value: 'FACEBOOK', label: 'Facebook', color: 'blue', position: 4 },
+        { value: 'TIKTOK', label: 'TikTok', color: 'gray', position: 5 },
       ],
     },
     // 9. Message Type (Text, Image, Audio, Video, File, Other)

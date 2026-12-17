@@ -3,6 +3,7 @@ import { Conversation } from './types';
 export const INITIAL_CONVERSATIONS: Conversation[] = [
   {
     id: 'conv-1',
+    conversationId: 'conv-1',
     customer: {
       id: 'cust-1',
       name: 'Aysel Məmmədova',
@@ -25,6 +26,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     status: 'needs_human',
     unreadCount: 1,
     lastMessageTime: '14:32',
+    lastMessageDate: '2026-10-23T14:32:30.000Z',
     lastMessageText: 'Əla! Bir də buketin üzərinə xüsusi qızılı lentlə təbrik mətni yaza bilərsiniz?',
     isAiPaused: false,
     messages: [
@@ -55,7 +57,8 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
         id: 'm-103',
         senderType: 'customer',
         senderName: 'Aysel Məmmədova',
-        text: 'Əla! Bir də buketin üzərinə xüsusi qızılı lentlə təbrik mətni yaza bilərsiniz? Mətn uzundur, şəxsi hədiyyədir.',
+        text: 'Əla! Bir də buketin üzərinə xüsusi qızılı lentlə təbrik mətni yaza bilərsiniz? Mətn uzundur, bu nümunədəki kimi:',
+        attachmentUrl: 'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=800&auto=format&fit=crop',
         timestamp: '14:32',
         createdAt: '2026-10-23T14:32:00.000Z',
         channel: 'instagram',
@@ -74,6 +77,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
   },
   {
     id: 'conv-2',
+    conversationId: 'conv-2',
     customer: {
       id: 'cust-2',
       name: 'Rəşad Əliyev',
@@ -93,6 +97,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     status: 'ai_active',
     unreadCount: 0,
     lastMessageTime: '13:50',
+    lastMessageDate: '2026-10-23T13:50:30.000Z',
     lastMessageText: 'Rezervasiyanız uğurla qeydə alındı! ✅ Tarix: 24 Oktyabr, 20:00',
     isAiPaused: false,
     messages: [
@@ -123,7 +128,8 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
         id: 'm-203',
         senderType: 'customer',
         senderName: 'Rəşad Əliyev',
-        text: 'Bəli zəhmət olmasa, Rəşad Əliyev adına.',
+        text: 'Bəli zəhmət olmasa, Rəşad Əliyev adına. Təfərrüatları səsli mesajla da göndərdim:',
+        attachmentUrl: 'https://actions.google.com/sounds/v1/water/rain_heavy.ogg',
         timestamp: '13:49',
         createdAt: '2026-10-23T13:49:30.000Z',
         channel: 'whatsapp',
@@ -154,6 +160,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
   },
   {
     id: 'conv-3',
+    conversationId: 'conv-3',
     customer: {
       id: 'cust-3',
       name: 'Kamran Həsənov',
@@ -173,6 +180,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     status: 'needs_human',
     unreadCount: 2,
     lastMessageTime: '12:15',
+    lastMessageDate: '2026-10-23T12:15:00.000Z',
     lastMessageText: 'Zəhmət olmasa məsul meneceriniz mənə zəng etsin və ya təklif göndərsin: +994 55 311 00 22.',
     isAiPaused: false,
     messages: [
@@ -203,7 +211,8 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
         id: 'm-303',
         senderType: 'customer',
         senderName: 'Kamran Həsənov',
-        text: 'Çox gözəl. Zəhmət olmasa məsul meneceriniz mənə zəng etsin və ya təklif göndərsin: +994 55 311 00 22.',
+        text: 'Çox gözəl. Mağazamızın qısa video təqdimatını da əlavə edirəm, zəhmət olmasa məsul meneceriniz mənə zəng etsin: +994 55 311 00 22.',
+        attachmentUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
         timestamp: '12:15',
         createdAt: '2026-10-23T12:15:00.000Z',
         channel: 'telegram',
@@ -213,6 +222,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
   },
   {
     id: 'conv-4',
+    conversationId: 'conv-4',
     customer: {
       id: 'cust-4',
       name: 'Nigar Qasımova',
@@ -232,6 +242,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     status: 'resolved',
     unreadCount: 0,
     lastMessageTime: '11:05',
+    lastMessageDate: '2026-10-23T11:05:00.000Z',
     lastMessageText: 'Təşəkkür edirəm, çox operativ cavab verdiniz!',
     isAiPaused: false,
     messages: [
@@ -292,6 +303,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
   },
   {
     id: 'conv-5',
+    conversationId: 'conv-5',
     customer: {
       id: 'cust-5',
       name: 'Elvin İsmayılov',
